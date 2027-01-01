@@ -1,0 +1,12 @@
+{
+  "appId": "com.visioneventsglasgow.toolset",
+  "appName": "Vision Events Toolset",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#f4f4f9"
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}

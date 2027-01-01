@@ -1,0 +1,20 @@
+{
+  "name": "vision-events-toolset",
+  "version": "1.0.0",
+  "description": "Offline-first Android app wrapping the Vision Events Toolset using Capacitor",
+  "private": true,
+  "scripts": {
+    "prepare:web": "node scripts/prepare-web.mjs",
+    "configure:android": "node scripts/configure-android.mjs",
+    "android:setup": "npm run prepare:web && npx cap add android && npm run configure:android && npx cap sync android",
+    "android:sync": "npm run prepare:web && npm run configure:android && npx cap sync android",
+    "android:open": "npx cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/core": "^7.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.0.0"
+  }
+}

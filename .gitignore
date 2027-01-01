@@ -1,0 +1,20 @@
+# Dependencies
+node_modules/
+
+# Generated web build copy (source of truth is root index.html)
+www/index.html
+
+# Generated Capacitor Android project (rebuilt cleanly via npm run android:setup)
+android/
+
+# Signing keystores & local secrets
+*.jks
+*.keystore
+local.properties
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.log

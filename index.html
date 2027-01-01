@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vision Events Toolset</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background-color: #f4f4f9; padding: 20px; color: #333; margin: 0; }
+        .calculator { background: white; padding: 25px; border-radius: 12px; max-width: 720px; margin: 0 auto; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        
+        /* Typographic Logo Styles */
+        .brand-logo { text-align: center; margin-bottom: 25px; user-select: none; }
+        .brand-logo-wrapper { display: inline-flex; align-items: flex-start; }
+        .brand-vision-col { display: flex; flex-direction: column; align-items: center; }
+        .brand-vision { font-family: "Century Gothic", "Tw Cen MT", Futura, sans-serif; font-size: 3.6rem; font-weight: 300; color: #000; line-height: 0.75; letter-spacing: -2px; }
+        .brand-glasgow { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #000; font-size: 0.65rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5em; margin-top: 6px; margin-left: 0.5em; }
+        .brand-events { font-family: "Century Gothic", "Tw Cen MT", Futura, sans-serif; font-size: 3.6rem; font-weight: 400; color: #009FE3; line-height: 0.75; letter-spacing: -1px; }
+        
+        /* Tabs */
+        .tab-container { display: flex; margin-bottom: 20px; border-bottom: 2px solid #eee; overflow-x: auto; }
+        .tab-btn { flex: 1; background: none; border: none; padding: 12px 5px; font-size: 0.95rem; font-weight: bold; color: #7f8c8d; cursor: pointer; border-bottom: 3px solid transparent; transition: all 0.2s ease; white-space: nowrap; }
+        .tab-btn:hover { color: #2980b9; }
+        .tab-btn.active { color: #2980b9; border-bottom-color: #2980b9; }
+        .tab-content { display: none; animation: fadeIn 0.25s; }
+        .tab-content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        
+        h2 { text-align: center; color: #2c3e50; font-size: 1.5rem; margin-bottom: 20px; margin-top: 0; }
+        h3 { color: #2980b9; font-size: 1.1rem; margin-top: 25px; margin-bottom: 10px; border-bottom: 2px solid #eee; padding-bottom: 5px; }
+        .input-group { margin-bottom: 20px; }
+        .input-row { display: flex; gap: 15px; margin-bottom: 20px; align-items: flex-end; }
+        .input-row .input-group { margin-bottom: 0; flex: 1; }
+        label { display: flex; justify-content: space-between; align-items: center; font-weight: bold; margin-bottom: 8px; font-size: 0.9rem; }
+        
+        input[type="range"] { width: 100%; cursor: pointer; accent-color: #2980b9; }
+        input[type="number"], input[type="text"], input[type="date"], select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-size: 1rem; transition: background-color 0.2s; }
+        input:disabled, select:disabled { background-color: #f0f0f0; color: #999; cursor: not-allowed; }
+        .inline-select { width: auto; padding: 4px 8px; font-size: 0.8rem; margin-left: 10px; border-radius: 4px; border: 1px solid #ccc; background: white; font-weight: normal; }
+
+        .result-item { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #f9f9f9; font-size: 0.95rem; }
+        .result-item span { font-weight: bold; color: #333; text-align: right; }
+        
+        /* Visual Containers */
+        .visual-container { margin: 25px 0; background-color: #fcfcfc; border: 1px dashed #ccc; border-radius: 8px; padding: 15px; text-align: center; overflow: hidden; }
+        .preview-label { font-size: 0.85rem; color: #7f8c8d; margin-bottom: 10px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px; }
+
+        /* Rigging Specific Styles */
+        .rigging-layout { display: flex; gap: 15px; margin-top: 15px; align-items: flex-start; }
+        .rigging-inventory { flex: 1; min-width: 240px; max-height: 560px; overflow-y: auto; overflow-x: hidden; padding-right: 10px; border-right: 1px solid #eee; box-sizing: border-box; }
+        .rigging-workspace { flex: 1.5; min-width: 250px; width: 100%; }
+
+        .drag-cat-title { font-size: 0.8rem; font-weight: bold; color: #95a5a6; text-transform: uppercase; margin: 15px 0 8px 0; border-bottom: 1px solid #eee; padding-bottom: 3px; }
+        .drag-item { width: 100%; box-sizing: border-box; background: white; border: 1px solid #ccc; padding: 8px 10px; margin-bottom: 6px; border-radius: 4px; cursor: pointer; font-size: 0.85rem; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 2px rgba(0,0,0,0.05); transition: all 0.1s; user-select: none; }
+        .drag-item:active { background: #eef2f5; transform: scale(0.99); }
+        .drag-item:hover { border-color: #2980b9; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .drag-item span { color: #7f8c8d; font-size: 0.75rem; font-weight: bold; }
+        
+        .custom-item-box { display: flex; gap: 6px; margin-bottom: 12px; }
+        .custom-item-box input { padding: 8px; font-size: 0.85rem; }
+        .btn-small { background: #2980b9; color: white; border: none; border-radius: 4px; padding: 0 12px; font-weight: bold; cursor: pointer; }
+        .btn-clear { background: #e74c3c; color: white; border: none; border-radius: 4px; padding: 4px 10px; font-size: 0.75rem; font-weight: bold; cursor: pointer; }
+
+        /* Symbol Key Pills */
+        .symbol-key-container { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 10px; padding-top: 8px; border-top: 1px solid #e1e8ed; }
+        .symbol-pill { display: inline-flex; align-items: center; gap: 5px; font-size: 0.75rem; background: white; padding: 3px 8px; border-radius: 4px; border: 1px solid #ddd; font-weight: 600; }
+        .symbol-dot { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+
+        /* Button Styles */
+        .button-group { display: flex; gap: 10px; margin-top: 25px; flex-wrap: wrap; }
+        .btn-download { flex: 1; padding: 14px; color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: bold; cursor: pointer; box-shadow: 0 4px 6px rgba(0,0,0,0.1); transition: background-color 0.2s ease; text-align: center; min-width: 200px; }
+        .btn-obj { background-color: #2980b9; }
+        .btn-obj:hover { background-color: #1f6391; }
+        .btn-png { background-color: #27ae60; }
+        .btn-png:hover { background-color: #219653; }
+        .btn-download:active { transform: translateY(1px); box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+
+        /* --- MOBILE RESPONSIVE FIXES --- */
+        @media (max-width: 768px) {
+            body { padding: 10px; }
+            .calculator { padding: 15px; }
+            .input-row { flex-direction: column; align-items: stretch; gap: 12px; }
+            .input-row .input-group { width: 100%; }
+            .tab-btn { font-size: 0.85rem; padding: 10px 4px; }
+            .rigging-layout { flex-direction: column; }
+            .rigging-inventory { width: 100%; max-height: 280px; border-right: none; border-bottom: 2px solid #eee; padding-bottom: 15px; padding-right: 5px; }
+        }
+
+        /* Report View & Print Styles */
+        #printArea { display: none; max-width: 800px; margin: 0 auto; background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        #reportControls { display: flex; gap: 10px; margin-bottom: 20px; padding-bottom: 15px; border-bottom: 2px dashed #ccc; }
+        
+        body.report-mode .calculator { display: none !important; }
+        body.report-mode #printArea { display: block !important; }
+
+        #printArea table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 13px; }
+        #printArea th { background-color: #f0f0f0; text-align: left; padding: 8px 10px; border-bottom: 2px solid #ccc; font-weight: bold; }
+        #printArea td { padding: 8px 10px; border-bottom: 1px solid #eee; }
+
+        @media print {
+            body { background: white !important; margin: 0 !important; padding: 0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .calculator { display: none !important; }
+            #reportControls { display: none !important; }
+            #printArea { display: block !important; box-shadow: none !important; padding: 10px !important; max-width: 100% !important; }
+            #printArea table { page-break-inside: auto; }
+            #printArea tr { page-break-inside: avoid; page-break-after: auto; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="calculator">
+    
+    <!-- Typographic Logo -->
+    <div class="brand-logo">
+        <div class="brand-logo-wrapper">
+            <div class="brand-vision-col">
+                <span class="brand-vision">vision</span>
+                <span class="brand-glasgow">glasgow</span>
+            </div>
+            <span class="brand-events">events</span>
+        </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tab-container">
+        <button type="button" class="tab-btn active" onclick="switchTab('tab-absen', this)">Absen LED Wall</button>
+        <button type="button" class="tab-btn" onclick="switchTab('tab-litedeck', this)">LiteDeck Stage</button>
+        <button type="button" class="tab-btn" onclick="switchTab('tab-projector', this)">Projector Lens</button>
+        <button type="button" class="tab-btn" onclick="switchTab('tab-rigging', this)">Rigging Load</button>
+    </div>
+
+    <!-- TAB 1: ABSEN CALCULATOR -->
+    <div id="tab-absen" class="tab-content active">
+        <div class="input-group">
+            <label for="panelType">Panel Model</label>
+            <select id="panelType" onchange="calculateAbsen()">
+                <option value="1">PL 3.9 XL V10 (Indoor - 12.6kg)</option>
+                <option value="2">PL 3.9 Pro V2 (Outdoor - 12.5kg)</option>
+            </select>
+        </div>
+        
+        <div class="input-group">
+            <label for="hardwareType">Rigging Block Size</label>
+            <select id="hardwareType" onchange="calculateAbsen()">
+                <option value="mix">Mixed (1m where possible, 0.5m ends)</option>
+                <option value="half">0.5m Only (Smoothest curve options)</option>
+            </select>
+        </div>
+
+        <div class="input-group">
+            <label for="absenWidth"><span>Screen Width (m)</span> <span id="widthVal">13.0 m</span></label>
+            <input type="range" id="absenWidth" value="13" min="0.5" max="30" step="0.5" oninput="calculateAbsen()">
+        </div>
+
+        <div class="input-group">
+            <label for="absenHeight"><span>Screen Height (m)</span> <span id="heightVal">3.0 m</span></label>
+            <input type="range" id="absenHeight" value="3" min="1" max="15" step="1.0" oninput="calculateAbsen()">
+        </div>
+
+        <div class="input-group">
+            <label for="curveAngle"><span>Curve Angle (degrees/joint)</span> <span id="curveVal">0 °</span></label>
+            <input type="range" id="curveAngle" value="0" min="-15" max="15" step="0.5" oninput="calculateAbsen()">
+        </div>
+
+        <div class="input-group">
+            <label for="brightness"><span>Brightness (%)</span> <span id="brightnessVal">100 %</span></label>
+            <input type="range" id="brightness" value="100" min="0" max="100" step="1" oninput="calculateAbsen()">
+        </div>
+
+        <div class="input-group">
+            <label for="voltage"><span>Mains Voltage (V)</span> <span id="voltageVal">230 V</span></label>
+            <input type="range" id="voltage" value="230" min="110" max="240" step="10" oninput="calculateAbsen()">
+        </div>
+
+        <div class="visual-container">
+            <div class="preview-label">Live Test Pattern Preview</div>
+            <img id="test-pattern-preview" alt="Test Pattern will render here" style="width: 100%; max-height: 250px; object-fit: contain; border-radius: 4px; border: 1px solid #333; background: #000;"/>
+        </div>
+
+        <div class="visual-container" id="wall-visual-container"></div>
+
+        <div id="absen-results"></div>
+
+        <div class="button-group">
+            <button type="button" class="btn-download btn-obj" onclick="downloadOBJ()">Download .OBJ</button>
+            <button type="button" class="btn-download btn-png" onclick="downloadTestPattern()">Download Test Pattern</button>
+        </div>
+    </div>
+
+    <!-- TAB 2: LITEDECK CALCULATOR -->
+    <div id="tab-litedeck" class="tab-content">
+        <div class="input-row">
+            <div class="input-group">
+                <label for="ldUnit" style="display:block;">Input Unit</label>
+                <select id="ldUnit" onchange="calculateLiteDeck()">
+                    <option value="feet">Feet (ft)</option>
+                    <option value="meters">Meters (m)</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label for="ldHeight" style="display:block;">Stage Height / Leg Size</label>
+                <select id="ldHeight" onchange="calculateLiteDeck()">
+                    <option value="1ft (300mm)">1 ft / 300mm</option>
+                    <option value="2ft (600mm)" selected>2 ft / 600mm</option>
+                    <option value="3ft (900mm)">3 ft / 900mm</option>
+                    <option value="4ft (1200mm)">4 ft / 1200mm</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="input-row">
+            <div class="input-group">
+                <label for="ldWidth" style="display:block;">Stage Width</label>
+                <input type="number" id="ldWidth" value="24" min="0" step="1" oninput="calculateLiteDeck()">
+            </div>
+            <div class="input-group">
+                <label for="ldDepth" style="display:block;">Stage Depth</label>
+                <input type="number" id="ldDepth" value="16" min="0" step="1" oninput="calculateLiteDeck()">
+            </div>
+        </div>
+
+        <div id="litedeck-results"></div>
+
+        <div class="visual-container" style="background-color: #eef2f5; border-style: solid; border-color: #ccc;">
+            <div class="preview-label">Top-Down Stage Layout</div>
+            <div id="stage-visual"></div>
+            <div style="display: flex; justify-content: center; gap: 20px; margin-top: 15px; font-size: 0.85rem;">
+                <div style="display: flex; align-items: center; gap: 6px;"><div style="width: 16px; height: 16px; border-radius: 3px; background-color: #2980b9;"></div> 8x4 Deck</div>
+                <div style="display: flex; align-items: center; gap: 6px;"><div style="width: 16px; height: 16px; border-radius: 3px; background-color: #27ae60;"></div> 4x4 Deck</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 3: PROJECTOR LENS CALCULATOR -->
+    <div id="tab-projector" class="tab-content">
+        <div class="input-group">
+            <label for="projMode" style="display:block; color:#2980b9; margin-bottom:4px;">What are you trying to calculate?</label>
+            <select id="projMode" onchange="calculateProjector()" style="border-color: #2980b9; border-width: 2px;">
+                <option value="distance">Calculate Throw Distance (Input Size & Lens)</option>
+                <option value="size">Calculate Screen Size (Input Distance & Lens)</option>
+                <option value="ratio" selected>Calculate Required Lens (Input Size & Distance)</option>
+            </select>
+        </div>
+
+        <div class="input-group">
+            <label for="projAspect" style="display:block;">Screen Aspect Ratio</label>
+            <select id="projAspect" onchange="calculateProjector()">
+                <option value="1.7777">16:9 (Standard HD/4K)</option>
+                <option value="1.6">16:10 (WUXGA)</option>
+                <option value="1.3333">4:3 (Legacy XGA)</option>
+            </select>
+        </div>
+
+        <div class="input-row">
+            <div class="input-group" style="flex: 2;">
+                <label for="projSize">
+                    Image Size
+                    <select id="projSizeUnit" class="inline-select" onchange="calculateProjector()">
+                        <option value="feet" selected>Feet</option>
+                        <option value="meters">Meters</option>
+                        <option value="inches">Inches</option>
+                    </select>
+                </label>
+                <input type="number" id="projSize" value="16" min="0" step="0.1" oninput="calculateProjector()">
+            </div>
+            <div class="input-group" style="flex: 1;">
+                <label for="projMeasure">Measured By</label>
+                <select id="projMeasure" onchange="calculateProjector()">
+                    <option value="width">Width</option>
+                    <option value="diagonal">Diagonal</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="input-group">
+            <label for="projDist">
+                Throw Distance 
+                <select id="projDistUnit" class="inline-select" onchange="calculateProjector()">
+                    <option value="meters" selected>Meters</option>
+                    <option value="feet">Feet</option>
+                </select>
+            </label>
+            <input type="number" id="projDist" value="10" min="0" step="0.1" oninput="calculateProjector()">
+        </div>
+
+        <div class="input-row" id="ratioInputsGroup" style="display:none;">
+            <div class="input-group">
+                <label for="projRatioMin">Lens Ratio (Min)</label>
+                <input type="number" id="projRatioMin" value="1.58" min="0" step="0.01" oninput="calculateProjector()">
+            </div>
+            <div class="input-group">
+                <label for="projRatioMax">Lens Ratio (Max)</label>
+                <input type="number" id="projRatioMax" value="2.56" min="0" step="0.01" oninput="calculateProjector()">
+            </div>
+        </div>
+
+        <div id="projector-results"></div>
+
+        <div class="visual-container" style="background-color: #eef2f5; border-style: solid; border-color: #ccc;">
+            <div class="preview-label">Top-Down Throw Cone</div>
+            <div id="projector-visual"></div>
+        </div>
+    </div>
+
+    <!-- TAB 4: RIGGING LOAD CALCULATOR -->
+    <div id="tab-rigging" class="tab-content">
+        
+        <div class="input-row">
+            <div class="input-group" style="flex: 1.5;">
+                <label style="color:#2980b9;">Structure Type</label>
+                <select id="rigStructure" onchange="updateRiggingInfra()" style="border-color: #2980b9; border-width: 2px;">
+                    <option value="track">Partition Track / Uniform</option>
+                    <option value="point">Fixed Motor / Dead Hung</option>
+                </select>
+            </div>
+            <div class="input-group" style="flex: 1;">
+                <label id="rigLimitLabel" style="color:#2980b9;">SWL Limit (kg/m)</label>
+                <input type="number" id="rigLimit" value="150" min="10" step="10" oninput="renderRigTable()" style="border-color: #2980b9; border-width: 2px;">
+            </div>
+            <div class="input-group" style="flex: 0.8;">
+                <label style="color:#27ae60;">Runs</label>
+                <input type="number" id="rigMultiplier" value="1" min="1" step="1" oninput="renderRigTable()" style="border-color: #27ae60; border-width: 2px;">
+            </div>
+        </div>
+
+        <div class="input-row" id="barSetupGroup">
+            <div class="input-group" style="flex: 2;">
+                <label>Hanging Bar / Truss Type</label>
+                <select id="rigBarType" onchange="renderRigTable()">
+                    <option value="4.4">48mm Scaffold Tube (4.4 kg/m)</option>
+                    <option value="1.75">Global F22 Ladder Truss (1.75 kg/m)</option>
+                </select>
+            </div>
+            <div class="input-group" style="flex: 1;">
+                <label>Length (m)</label>
+                <input type="number" id="rigBarLength" value="4" min="0.5" step="0.5" oninput="renderRigTable()">
+            </div>
+        </div>
+
+        <div class="rigging-layout">
+            <!-- Left/Top: Tap to Add Inventory -->
+            <div class="rigging-inventory">
+                <div class="preview-label" style="text-align:left; color:#2980b9;">Inventory (Tap to Add)</div>
+
+                <!-- Custom Item Quick-Add -->
+                <div class="drag-cat-title" style="margin-top:5px;">Custom Item</div>
+                <div class="custom-item-box">
+                    <input type="text" id="customRigName" placeholder="Item Name" style="flex:2;">
+                    <input type="number" id="customRigWeight" placeholder="kg" step="0.5" min="0" style="flex:1;">
+                    <button type="button" class="btn-small" onclick="addCustomRigItem()">+</button>
+                </div>
+
+                <div class="drag-cat-title">Lighting Fixtures</div>
+                <div class="drag-item" onclick="addRigItem('Maverick Force 1 Spot', 21.8)">
+                    Maverick Force 1 <span>21.8 kg</span>
+                </div>
+                <div class="drag-item" onclick="addRigItem('Rogue R3X Wash', 17.5)">
+                    Rogue R3X Wash <span>17.5 kg</span>
+                </div>
+                <div class="drag-item" onclick="addRigItem('Rogue Outcast BeamWash', 16.0)">
+                    Rogue Outcast <span>16.0 kg</span>
+                </div>
+                <div class="drag-item" onclick="addRigItem('Ovation Rêve F-3 Fresnel', 14.1)">
+                    Ovation Rêve F-3 <span>14.1 kg</span>
+                </div>
+                <div class="drag-item" onclick="addRigItem('Ovation Rêve E-3', 11.2)">
+                    Ovation Rêve E-3 <span>11.2 kg</span>
+                </div>
+                <div class="drag-item" onclick="addRigItem('Strike Array 2C', 9.4)">
+                    Strike Array 2C <span>9.4 kg</span>
+                </div>
+                <div class="drag-item" onclick="addRigItem('Martin RUSH MH10 Beam', 7.5)">
+                    MH10 Beam FX <span>7.5 kg</span>
+                </div>
+                <div class="drag-item" onclick="addRigItem('Prolights EclProfile FS', 7.3)">
+                    EclProfile FS <span>7.3 kg</span>
+                </div>
+                <div class="drag-item" onclick="addRigItem('Martin Rush MH6 Wash', 7.1)">
+                    Rush MH6 Wash <span>7.1 kg</span>
+                </div>
+
+                <div class="drag-cat-title">AV & Projectors</div>
+                <div class="drag-item" onclick="addRigItem('Epson 15k/20k Laser + Bracket', 29.0)">
+                    Epson 15k/20k Laser <span>29.0 kg</span>
+                </div>
+                <div class="drag-item" onclick="addRigItem('Panasonic PT-RZ570B + Bracket', 18.8)">
+                    Panasonic 5k Laser <span>18.8 kg</span>
+                </div>
+                <div class="drag-item" onclick="addRigItem('Panasonic PT-VMZ71B + Bracket', 9.0)">
+                    Panasonic 7k Laser <span>9.0 kg</span>
+                </div>
+
+                <div class="drag-cat-title">Accessories</div>
+                <div class="drag-item" onclick="addRigItem('Cables & Looms (Lighting)', 10.0)">
+                    LX Loom Allowance <span>10.0 kg</span>
+                </div>
+                <div class="drag-item" onclick="addRigItem('Projector Loom (Power & AV)', 5.0)">
+                    AV Loom Allowance <span>5.0 kg</span>
+                </div>
+            </div>
+
+            <!-- Right/Bottom: Auto-Visualizer & Table -->
+            <div class="rigging-workspace">
+                
+                <!-- Live Visualizer -->
+                <div class="visual-container" style="margin-top:0; background-color:#eef2f5; border-color:#ccc; padding:10px;">
+                    <div class="preview-label" id="visLabel" style="margin-bottom:5px;">Auto-Generated Rigging Layout</div>
+                    <div id="rigging-visual" style="width:100%; min-height:80px; display:flex; align-items:center; justify-content:center;">
+                        <span style="color:#999; font-size:0.8rem;">Tap items to build rig</span>
+                    </div>
+                    <div id="rigging-symbol-key"></div>
+                </div>
+
+                <!-- Load Status & Progress Bar -->
+                <div style="margin-top: 15px; padding: 15px; background: #f9f9f9; border-radius: 8px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                        <span style="font-weight:bold; font-size:1rem; color:#7f8c8d;">Load (Per Run):</span>
+                        <span id="rigPerRunWeight" style="font-weight:bold; font-size:1.1rem; color:#333;">0.0 kg</span>
+                    </div>
+                    
+                    <div id="safe-status" style="text-align:center; margin-bottom:10px; font-size: 1.05rem; font-weight: bold;">
+                        <span style="color: #27ae60;">✅ SAFE - Within Limits</span>
+                    </div>
+
+                    <div style="width:100%; background:#ddd; height:10px; border-radius:5px; overflow:hidden;">
+                        <div id="rigProgressBar" style="width:0%; height:100%; background:#27ae60; transition: all 0.3s;"></div>
+                    </div>
+                    <div style="text-align:right; font-size:0.75rem; color:#7f8c8d; margin-top:5px;" id="rigLimitReadout">
+                        Load Density: 0 kg/m | Limit: 150 kg/m
+                    </div>
+
+                    <div id="rigRecommendation" style="margin-top:10px; padding-top:10px; border-top: 1px solid #e0e0e0; font-size: 0.9rem; color: #2c3e50; font-weight: bold; text-align: center;">
+                        <!-- Recommendation logic goes here -->
+                    </div>
+                </div>
+                
+                <!-- Active Items Table -->
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-top:15px; margin-bottom:5px;">
+                    <span style="font-size:0.8rem; font-weight:bold; color:#7f8c8d; text-transform:uppercase;">Active Rig List</span>
+                    <button type="button" class="btn-clear" onclick="clearRigItems()">Reset Rig</button>
+                </div>
+                <div style="border: 1px solid #eee; border-radius: 6px; background: #fff; max-height: 250px; overflow-y: auto;">
+                    <table style="width:100%; text-align:left; border-collapse:collapse; font-size:0.8rem;" id="riggingTableList">
+                        <thead style="position: sticky; top: 0; background: #f4f4f9;">
+                            <tr style="border-bottom:2px solid #ccc;">
+                                <th style="padding:6px; width:45%;">Component</th>
+                                <th style="padding:6px; width:20%; text-align:center;">Per Run</th>
+                                <th style="padding:6px; width:15%; text-align:center; color:#27ae60;">Total</th>
+                                <th style="padding:6px; width:20%; text-align:right;">Load</th>
+                            </tr>
+                        </thead>
+                        <tbody id="rigTableBody">
+                            <tr><td colspan="4" style="text-align:center; padding:15px; color:#999;">No items added yet.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Safe Report Info & Print Button -->
+        <div style="margin-top: 25px; padding-top: 15px; border-top: 2px solid #eee;">
+            <h3 style="margin-top: 0; margin-bottom: 15px; color: #2c3e50; font-size: 1rem;">Report Details</h3>
+            <div class="input-row">
+                <div class="input-group">
+                    <input type="text" id="rigProject" placeholder="Project Name (e.g. Barratt Homes)">
+                </div>
+                <div class="input-group">
+                    <input type="text" id="rigLocation" placeholder="Location (e.g. Hilton Glasgow)">
+                </div>
+            </div>
+            <div class="input-row">
+                <div class="input-group">
+                    <input type="date" id="rigDate">
+                </div>
+                <div class="input-group">
+                    <input type="text" id="rigAuthor" placeholder="Author / LD (e.g. Cameron Wilson)">
+                </div>
+            </div>
+            <button type="button" class="btn-download btn-obj" style="width:100%; padding:14px; font-size: 1.1rem; margin-top: 5px;" onclick="openRiggingReport()">View / Print Load Report</button>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- REPORT PREVIEW & PRINT CONTAINER -->
+<div id="printArea">
+    <div id="reportControls">
+        <button type="button" class="btn-download btn-obj" style="padding:10px; min-width:140px;" onclick="closeRiggingReport()">← Back to Calculator</button>
+        <button type="button" class="btn-download btn-png" style="padding:10px; min-width:140px;" onclick="window.print()">🖨️ Trigger Print / Save PDF</button>
+    </div>
+    <div id="reportContent"></div>
+</div>
+
+<script>
+    // --- TAB SYSTEM LOGIC ---
+    function switchTab(tabId, btnElement) {
+        document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        btnElement.classList.add('active');
+    }
+
+    // ==========================================
+    // ABSEN LED WALL LOGIC
+    // ==========================================
+    let objPoints = [];
+
+    function calculateAbsen() {
+        const type = parseInt(document.getElementById('panelType').value);
+        const hardwareType = document.getElementById('hardwareType').value;
+        const width = parseFloat(document.getElementById('absenWidth').value) || 0;
+        const height = parseFloat(document.getElementById('absenHeight').value) || 0;
+        const brightness = parseFloat(document.getElementById('brightness').value) || 100;
+        const voltage = parseFloat(document.getElementById('voltage').value) || 230;
+        const angleDeg = parseFloat(document.getElementById('curveAngle').value) || 0;
+
+        document.getElementById('widthVal').innerText = width.toFixed(1) + ' m';
+        document.getElementById('heightVal').innerText = height.toFixed(1) + ' m';
+        document.getElementById('brightnessVal').innerText = brightness + ' %';
+        document.getElementById('voltageVal').innerText = voltage + ' V';
+        document.getElementById('curveVal').innerText = angleDeg + ' °';
+
+        const panelW = 0.5, panelH = 1.0;
+        const weightPerPanel = type === 2 ? 12.5 : 12.6;
+        const maxPowerPerPanel = type === 2 ? 360 : 270;
+        const avgPowerPerPanel = type === 2 ? 120 : 90;
+        
+        const cols = width / panelW, rows = height / panelH, totalPanels = cols * rows;
+        const resW = cols * 128, resH = rows * 256;
+        const totalPixels = resW * resH;
+        const totalWeight = totalPanels * weightPerPanel;
+        
+        const infrastructureMaxWatts = totalPanels * maxPowerPerPanel;
+        const infrastructureMaxAmps = infrastructureMaxWatts / voltage;
+        const infrastructureAvgWatts = totalPanels * avgPowerPerPanel;
+        const infrastructureAvgAmps = infrastructureAvgWatts / voltage;
+        
+        let panelsPerDrop = Math.floor((14 * voltage) / maxPowerPerPanel);
+        if (panelsPerDrop > 8) panelsPerDrop = 8;
+        const powerDrops = Math.ceil(totalPanels / panelsPerDrop);
+
+        const expectedShowMaxWatts = infrastructureMaxWatts * (brightness / 100);
+        const expectedShowMaxAmps = expectedShowMaxWatts / voltage;
+        const expectedShowAvgWatts = infrastructureAvgWatts * (brightness / 100);
+        const expectedShowAvgAmps = expectedShowAvgWatts / voltage;
+
+        // 3-Phase Balanced Load (Amps per phase)
+        const ampsPerPhaseMax = infrastructureMaxAmps / 3;
+        
+        const earthLeakage = totalPanels * 1.4;
+        const dataRuns = Math.ceil(totalPanels / 16);
+        const processorModel = (dataRuns <= 4 && totalPixels <= 2600000) ? "Novastar VX400 (or VX1000)" : "Novastar VX1000";
+        
+        let hw1m = 0, hw05m = 0;
+        if (hardwareType === 'mix') { hw1m = Math.floor(cols / 2); hw05m = cols % 2; } 
+        else { hw1m = 0; hw05m = cols; }
+
+        const outriggers = cols;
+        const supportBars = hw1m + hw05m;
+        const ladders = totalPanels;
+        const clamps = totalPanels;
+        
+        const ballastMultiplier = height / 3.0;
+        const weights12_5kg = Math.ceil(width * 8 * ballastMultiplier);
+        const weights25kg = Math.ceil(width * 4 * ballastMultiplier);
+
+        document.getElementById('absen-results').innerHTML = `
+            <h3>Screen Specs</h3>
+            <div class="result-item">Total Panels: <span>${totalPanels} pcs (${cols}x${rows})</span></div>
+            <div class="result-item">Resolution: <span>${resW} x ${resH} px (${(totalPixels/1000000).toFixed(2)}M px)</span></div>
+            <div class="result-item">Total Bare Weight: <span>${totalWeight.toFixed(1)} kg</span></div>
+
+            <h3>Power & Data Requirements</h3>
+            <div class="result-item">16A Power Drops (Max ${panelsPerDrop}/drop): <span>${powerDrops} runs</span></div>
+            <div class="result-item">Max Load (100% Bright, Full White): <span>${infrastructureMaxWatts.toFixed(0)} W / ${infrastructureMaxAmps.toFixed(1)} A</span></div>
+            <div class="result-item">3-Phase Distro Load (L1 / L2 / L3): <span>~${ampsPerPhaseMax.toFixed(1)} A per phase</span></div>
+            <div class="result-item">Avg Load (100% Bright, Standard Video): <span>${infrastructureAvgWatts.toFixed(0)} W / ${infrastructureAvgAmps.toFixed(1)} A</span></div>
+            <div class="result-item" style="color:#2980b9;">Show Max Load (@ ${brightness}% Brightness): <span>${expectedShowMaxWatts.toFixed(0)} W / ${expectedShowMaxAmps.toFixed(1)} A</span></div>
+            <div class="result-item" style="color:#2980b9;">Show Avg Load (@ ${brightness}% Brightness): <span>${expectedShowAvgWatts.toFixed(0)} W / ${expectedShowAvgAmps.toFixed(1)} A</span></div>
+            <div class="result-item">Earth Leakage: <span>${earthLeakage.toFixed(1)} mA</span></div>
+            <div class="result-item">Main Data Runs: <span>${dataRuns} runs</span></div>
+            <div class="result-item">Power/Data Jumpers: <span>${totalPanels} pcs each</span></div>
+
+            <h3>Ground Stack Hardware</h3>
+            <div class="result-item">1m Panel Bases: <span>${hw1m} pcs</span></div>
+            <div class="result-item">0.5m Panel Bases: <span>${hw05m} pcs</span></div>
+            <div class="result-item">Foot Outriggers: <span>${outriggers} pcs</span></div>
+            <div class="result-item">Horizontal Support Bars: <span>${supportBars} pcs</span></div>
+            <div class="result-item">Absen Ladders: <span>${ladders} pcs</span></div>
+            <div class="result-item">Panel Clamps: <span>${clamps} pcs</span></div>
+            <div class="result-item" style="color: #2980b9;">12.5kg Stage Weights: <span>${weights12_5kg} pcs</span></div>
+            <div class="result-item" style="color: #2980b9;">OR 25kg Stage Blocs: <span>${weights25kg} pcs</span></div>
+            <div class="result-item">Absen Cable Trunk: <span>1 pcs</span></div>
+            <div class="result-item">Recommended Processor: <span>1x ${processorModel}</span></div>
+
+            <h3>Flying Hardware</h3>
+            <div class="result-item">1m Bumper Bars: <span>${hw1m} pcs</span></div>
+            <div class="result-item">0.5m Bumper Bars: <span>${hw05m} pcs</span></div>
+        `;
+
+        document.getElementById('test-pattern-preview').src = generateTestPatternCanvas(width, height).toDataURL('image/png');
+
+        let visualHTML = `<div class="preview-label">Screen Visual Map (Cols: ${cols} / Rows: ${rows})</div>`;
+        const vPanelW = 15, vPanelH = 30, vGap = 2; 
+        const vTotalW = cols * vPanelW + (cols - 1) * vGap;
+        const vTotalH = rows * vPanelH + (rows - 1) * vGap;
+
+        visualHTML += `<svg viewBox="-2 -2 ${vTotalW + 4} ${vTotalH + 4}" style="max-width: 100%; height: auto; max-height: 250px; display: block; margin: 0 auto; margin-bottom: 20px;">`;
+        for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+                let x = c * (vPanelW + vGap), y = r * (vPanelH + vGap);
+                visualHTML += `<rect x="${x}" y="${y}" width="${vPanelW}" height="${vPanelH}" fill="#2980b9" rx="1" />`;
+            }
+        }
+        visualHTML += `</svg>`;
+
+        const angleRad = angleDeg * Math.PI / 180;
+        objPoints = [];
+        let currentX = 0, currentZ = 0, numJoints = 0;
+        for (let i = 1; i < cols; i++) { if (!(hardwareType === 'mix' && i % 2 !== 0)) numJoints++; }
+        
+        let currentA = -(numJoints * angleRad) / 2;
+        objPoints.push({x: currentX, z: currentZ});
+        for(let i = 0; i < cols; i++) {
+            currentX += panelW * Math.cos(currentA); currentZ += panelW * Math.sin(currentA);
+            objPoints.push({x: currentX, z: currentZ});
+            let isJoint = hardwareType === 'half' ? true : ((i + 1) % 2 === 0 || (i + 1) === cols);
+            if (isJoint && (i + 1) < cols) currentA += angleRad;
+        }
+        
+        const offsetX = (Math.max(...objPoints.map(p => p.x)) + Math.min(...objPoints.map(p => p.x))) / 2;
+        const minZ = Math.min(...objPoints.map(p => p.z));
+        objPoints = objPoints.map(p => ({ x: p.x - offsetX, z: p.z - minZ }));
+
+        const svgPad = 0.5;
+        const vMinX = Math.min(...objPoints.map(p => p.x)) - svgPad;
+        const vMaxX = Math.max(...objPoints.map(p => p.x)) + svgPad;
+        const vH = (Math.max(...objPoints.map(p => p.z)) + svgPad) - (Math.min(...objPoints.map(p => p.z)) - svgPad);
+
+        visualHTML += `<div class="preview-label" style="margin-top:25px;">Top-Down Curve Preview</div>`;
+        visualHTML += `<svg viewBox="${vMinX} ${minZ - svgPad} ${vMaxX - vMinX} ${vH}" style="max-width: 100%; height: auto; max-height: 140px; display: block; margin: 0 auto; background: #eef2f5; border-radius: 4px; border: 1px solid #ccc; padding: 10px;">`;
+        visualHTML += `<text x="0" y="${Math.max(...objPoints.map(p => p.z)) + svgPad - 0.2}" font-size="0.4" fill="#7f8c8d" text-anchor="middle" font-weight="bold">AUDIENCE</text>`;
+        visualHTML += `<polyline points="${objPoints.map(p => `${p.x},${p.z}`).join(" ")}" fill="none" stroke="#2980b9" stroke-width="0.1" stroke-linecap="round" stroke-linejoin="round" />`;
+        for(let p of objPoints) { visualHTML += `<circle cx="${p.x}" cy="${p.z}" r="0.06" fill="#e74c3c" />`; }
+        visualHTML += `</svg>`;
+
+        document.getElementById('wall-visual-container').innerHTML = visualHTML;
+    }
+
+    function generateTestPatternCanvas(width, height) {
+        const cols = width / 0.5, rows = height / 1.0;
+        const resW = cols * 128, resH = rows * 256;
+        const canvas = document.createElement('canvas');
+        canvas.width = resW; canvas.height = resH;
+        const ctx = canvas.getContext('2d');
+
+        ctx.fillStyle = '#111111'; ctx.fillRect(0, 0, resW, resH);
+        ctx.strokeStyle = '#2980b9'; ctx.lineWidth = 2;
+        for (let r = 0; r <= rows; r++) { ctx.beginPath(); ctx.moveTo(0, r * 256); ctx.lineTo(resW, r * 256); ctx.stroke(); }
+        for (let c = 0; c <= cols; c++) { ctx.beginPath(); ctx.moveTo(c * 128, 0); ctx.lineTo(c * 128, resH); ctx.stroke(); }
+
+        ctx.strokeStyle = '#e74c3c'; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(resW, resH); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(resW, 0); ctx.lineTo(0, resH); ctx.stroke();
+
+        ctx.strokeStyle = '#f1c40f'; ctx.lineWidth = 8;
+        ctx.beginPath(); ctx.arc(resW / 2, resH / 2, Math.min(resW, resH) * 0.45, 0, 2 * Math.PI); ctx.stroke();
+
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.8)'; ctx.fillRect(resW / 2 - 400, resH / 2 - 70, 800, 140);
+        ctx.fillStyle = '#ffffff'; ctx.font = 'bold 64px Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(`Absen PL 3.9 | ${resW} x ${resH} px`, resW / 2, resH / 2);
+
+        return canvas;
+    }
+
+    function downloadOBJ() {
+        const width = parseFloat(document.getElementById('absenWidth').value) || 0;
+        const height = parseFloat(document.getElementById('absenHeight').value) || 0;
+        const angleDeg = parseFloat(document.getElementById('curveAngle').value) || 0;
+        const cols = objPoints.length - 1;
+
+        let objText = `# Absen Screen Output Generation\n# Width: ${width.toFixed(3)}m, Height: ${height.toFixed(3)}m\n# Curve Angle: ${angleDeg} degrees per joint\n\n`;
+        for(let i=0; i<=cols; i++) { objText += `v ${objPoints[i].x.toFixed(3)} 0.000 ${objPoints[i].z.toFixed(3)}\n`; }
+        for(let i=0; i<=cols; i++) { objText += `v ${objPoints[i].x.toFixed(3)} ${height.toFixed(3)} ${objPoints[i].z.toFixed(3)}\n`; }
+        objText += `\n`;
+        for(let i=0; i<=cols; i++) { objText += `vt ${(i / cols).toFixed(4)} 0.000\n`; }
+        for(let i=0; i<=cols; i++) { objText += `vt ${(i / cols).toFixed(4)} 1.000\n`; }
+        objText += `\nvn 0.000 0.000 1.000\n\n`;
+        for(let i=0; i<cols; i++) { objText += `f ${i+1}/${i+1}/1 ${i+2}/${i+2}/1 ${cols+1+i+2}/${cols+1+i+2}/1 ${cols+1+i+1}/${cols+1+i+1}/1\n`; }
+
+        const blob = new Blob([objText], { type: 'text/plain' });
+        const url = URL.createObjectURL(blob);
+        const downloadLink = document.createElement('a');
+        downloadLink.href = url;
+        downloadLink.download = `LED_Screen_${width}mx${height}m_${angleDeg === 0 ? "Flat" : `Curved_${angleDeg}deg`}.obj`;
+        document.body.appendChild(downloadLink); downloadLink.click(); document.body.removeChild(downloadLink); URL.revokeObjectURL(url);
+    }
+
+    function downloadTestPattern() {
+        const width = parseFloat(document.getElementById('absenWidth').value) || 0;
+        const height = parseFloat(document.getElementById('absenHeight').value) || 0;
+        const url = generateTestPatternCanvas(width, height).toDataURL('image/png');
+        const downloadLink = document.createElement('a');
+        downloadLink.href = url; downloadLink.download = `Absen_TestPattern_${width}mx${height}m.png`;
+        document.body.appendChild(downloadLink); downloadLink.click(); document.body.removeChild(downloadLink);
+    }
+
+    // ==========================================
+    // LITEDECK LOGIC
+    // ==========================================
+    function calculateLiteDeck() {
+        const unit = document.getElementById('ldUnit').value;
+        const legHeight = document.getElementById('ldHeight').value;
+        let inputW = parseFloat(document.getElementById('ldWidth').value) || 0;
+        let inputD = parseFloat(document.getElementById('ldDepth').value) || 0;
+
+        if (unit === 'meters') { inputW *= 3.28084; inputD *= 3.28084; }
+
+        const widthFt = Math.max(4, Math.ceil(inputW / 4) * 4);
+        const depthFt = Math.max(4, Math.ceil(inputD / 4) * 4);
+
+        const rows = depthFt / 4;
+        const cols8x4 = Math.floor(widthFt / 8);
+        const cols4x4 = (widthFt % 8) / 4; 
+
+        const total8x4 = rows * cols8x4;
+        const total4x4 = rows * cols4x4;
+        const totalDecks = total8x4 + total4x4;
+        const totalLegs = totalDecks * 4;
+        const handrailPerimeterFt = widthFt + (depthFt * 2); // Back + 2 sides
+
+        document.getElementById('litedeck-results').innerHTML = `
+            <h3>Stage Dimensions (Auto-Scaled to Fit)</h3>
+            <div class="result-item">Build Width: <span>${widthFt} ft (${(widthFt / 3.28084).toFixed(2)} m)</span></div>
+            <div class="result-item">Build Depth: <span>${depthFt} ft (${(depthFt / 3.28084).toFixed(2)} m)</span></div>
+            <div class="result-item">Surface Area: <span>${widthFt * depthFt} sq ft (${((widthFt * depthFt) / 10.7639).toFixed(1)} sqm)</span></div>
+
+            <h3>LiteDeck Hardware</h3>
+            <div class="result-item" style="color:#2980b9;">8' x 4' Decks: <span>${total8x4} pcs</span></div>
+            <div class="result-item" style="color:#27ae60;">4' x 4' Decks: <span>${total4x4} pcs</span></div>
+            <div class="result-item">Stage Legs (${legHeight}): <span>${totalLegs} pcs (4 per deck)</span></div>
+            <div class="result-item">Deck Clamps / Coffins: <span>${totalDecks * 2} pcs</span></div>
+            <div class="result-item">3-Sided Handrail (Rear + Sides): <span>${handrailPerimeterFt} ft (${handrailPerimeterFt / 4}x 4ft rails)</span></div>
+        `;
+
+        const vScale = 10; 
+        let svgHTML = `<svg viewBox="-5 -5 ${widthFt * vScale + 10} ${depthFt * vScale + 10}" style="max-width: 100%; max-height: 350px; display: block; margin: 0 auto; filter: drop-shadow(0px 4px 6px rgba(0,0,0,0.1));">`;
+        for (let r = 0; r < rows; r++) {
+            let currentX = 0;
+            for (let c = 0; c < cols8x4; c++) {
+                svgHTML += `<rect x="${currentX * vScale}" y="${r * 4 * vScale}" width="${8 * vScale}" height="${4 * vScale}" fill="#2980b9" stroke="#1f6391" stroke-width="1.5" rx="2" />`;
+                currentX += 8;
+            }
+            if (cols4x4 > 0) {
+                svgHTML += `<rect x="${currentX * vScale}" y="${r * 4 * vScale}" width="${4 * vScale}" height="${4 * vScale}" fill="#27ae60" stroke="#1e8449" stroke-width="1.5" rx="2" />`;
+            }
+        }
+        svgHTML += `</svg>`;
+        document.getElementById('stage-visual').innerHTML = svgHTML;
+    }
+
+    // ==========================================
+    // PROJECTOR LENS LOGIC
+    // ==========================================
+    const epsonLenses = [
+        { name: "ELP LX02", min: 0.35, max: 0.35 },
+        { name: "ELP LU04", min: 0.62, max: 0.71 },
+        { name: "ELP LW06", min: 1.19, max: 1.63 },
+        { name: "ELP LM15 (STANDARD)", min: 1.58, max: 2.56 },
+        { name: "ELP LM10", min: 2.43, max: 3.71 },
+        { name: "ELP LM11", min: 3.54, max: 5.41 },
+        { name: "ELP LL08", min: 5.28, max: 7.72 }
+    ];
+    const panasonicProjectors = [
+        { name: "Panasonic PT-RZ570B (5k Laser)", min: 1.50, max: 3.00 },
+        { name: "Panasonic PT-VMZ71B (7000)", min: 1.09, max: 1.77 }
+    ];
+
+    function calculateProjector() {
+        const mode = document.getElementById('projMode').value;
+        const aspect = parseFloat(document.getElementById('projAspect').value);
+        const measure = document.getElementById('projMeasure').value;
+        const sizeUnit = document.getElementById('projSizeUnit').value;
+        const distUnit = document.getElementById('projDistUnit').value;
+        
+        document.getElementById('projSize').disabled = (mode === 'size');
+        document.getElementById('projDist').disabled = (mode === 'distance');
+        document.getElementById('ratioInputsGroup').style.display = (mode === 'ratio') ? 'none' : 'flex';
+
+        let sizeInput = parseFloat(document.getElementById('projSize').value) || 0;
+        let distInput = parseFloat(document.getElementById('projDist').value) || 0;
+        let rMin = parseFloat(document.getElementById('projRatioMin').value) || 0;
+        let rMax = parseFloat(document.getElementById('projRatioMax').value) || 0;
+
+        if (rMax < rMin && rMax !== 0) rMax = rMin;
+
+        let sizeM = sizeInput;
+        if (sizeUnit === 'feet') sizeM *= 0.3048;
+        if (sizeUnit === 'inches') sizeM *= 0.0254;
+        
+        let widthM = (mode !== 'size' && measure === 'diagonal') ? sizeM / Math.sqrt(1 + 1/Math.pow(aspect, 2)) : sizeM;
+        let distM = distUnit === 'feet' ? distInput * 0.3048 : distInput;
+
+        let resultsHTML = '';
+        let svgW = 0, svgMinD = 0, svgMaxD = 0;
+
+        function formatOutput(meters, targetUnit) {
+            if (targetUnit === 'meters') return meters.toFixed(2) + ' m';
+            if (targetUnit === 'feet') return (meters * 3.28084).toFixed(2) + ' ft';
+            return (meters / 0.0254).toFixed(0) + ' in';
+        }
+
+        if (mode === 'distance') {
+            let minDistM = widthM * rMin, maxDistM = widthM * rMax;
+            let minOut = formatOutput(minDistM, distUnit), maxOut = formatOutput(maxDistM, distUnit);
+            resultsHTML = `<h3>Calculated Throw Distance</h3><div class="result-item" style="color:#2980b9;">Distance: <span>${minDistM===maxDistM ? minOut : minOut+' - '+maxOut}</span></div>`;
+            svgW = widthM; svgMinD = minDistM; svgMaxD = maxDistM;
+        } 
+        else if (mode === 'size') {
+            let minW = distM / rMax, maxW = distM / rMin; 
+            function fmtSz(w) { return `W: ${formatOutput(w, sizeUnit)} / Diag: ${formatOutput(Math.sqrt(w*w + Math.pow(w/aspect,2)), sizeUnit)}`; }
+            resultsHTML = `<h3>Calculated Screen Size</h3><div class="result-item" style="color:#2980b9;">Size: <span>${minW===maxW ? fmtSz(minW) : fmtSz(minW)+' to '+fmtSz(maxW)}</span></div>`;
+            svgW = maxW; svgMinD = distM; svgMaxD = distM;
+        }
+        else if (mode === 'ratio') {
+            let reqR = distM / widthM;
+            let mEp = epsonLenses.filter(l => reqR >= (l.min - 0.02) && reqR <= (l.max + 0.02));
+            let mPa = panasonicProjectors.filter(p => reqR >= (p.min - 0.02) && reqR <= (p.max + 0.02));
+            let tEp = mEp.length ? mEp.map(m => `<strong>${m.name}</strong> (${m.min}${m.min===m.max?'':'-'+m.max}:1)`).join("<br>") : "<span style='color:#e74c3c;'>No exact 4K lens match.</span>";
+            let tPa = mPa.length ? mPa.map(m => `<strong>${m.name}</strong> (${m.min}-${m.max}:1)`).join("<br>") : "<span style='color:#e74c3c;'>No built-in Panasonic match.</span>";
+
+            resultsHTML = `
+                <h3>Calculated Lens Ratio</h3>
+                <div class="result-item" style="color:#2980b9; font-size:1.1rem; border:none;">Required Ratio: <span>${reqR.toFixed(2)}</span></div>
+                <h3 style="margin-top:15px; font-size:0.95rem; color:#333;">Compatible Epson 4K Lenses:</h3>
+                <div style="text-align:right; color:#27ae60; font-size:0.95rem; line-height:1.6;">${tEp}</div>
+                <h3 style="margin-top:15px; font-size:0.95rem; color:#333;">Compatible Panasonic Projectors:</h3>
+                <div style="text-align:right; color:#27ae60; font-size:0.95rem; line-height:1.6;">${tPa}</div>
+            `;
+            svgW = widthM; svgMinD = distM; svgMaxD = distM;
+        }
+
+        document.getElementById('projector-results').innerHTML = resultsHTML;
+
+        if (svgW > 0 && svgMaxD > 0 && svgW !== Infinity) {
+            let pad = svgMaxD * 0.1, vH = svgMaxD, vW = Math.max(svgW * 1.5, svgW + pad), pX = vW / 2;
+            let visHTML = `<svg viewBox="0 -${pad} ${vW} ${vH + pad*2}" style="max-height: 250px; display: block; margin: 0 auto;">`;
+            visHTML += `<circle cx="${pX}" cy="${vH}" r="${vH*0.03}" fill="#333" />`;
+            visHTML += `<line x1="${pX - svgW/2}" y1="0" x2="${pX + svgW/2}" y2="0" stroke="#2980b9" stroke-width="${vH*0.02}" stroke-linecap="round"/>`;
+            if (mode === 'distance' && svgMinD !== svgMaxD) {
+                visHTML += `<line x1="${pX - svgW/2}" y1="${svgMaxD-svgMinD}" x2="${pX + svgW/2}" y2="${svgMaxD-svgMinD}" stroke="#27ae60" stroke-width="${vH*0.02}" stroke-linecap="round" stroke-dasharray="${vH*0.02},${vH*0.02}"/>`;
+                visHTML += `<polygon points="${pX},${vH} ${pX - svgW/2},0 ${pX + svgW/2},0" fill="rgba(41,128,185,0.1)" stroke="#2980b9" stroke-width="${vH*0.005}" stroke-dasharray="4,4" />`;
+                visHTML += `<polygon points="${pX},${vH} ${pX - svgW/2},${svgMaxD-svgMinD} ${pX + svgW/2},${svgMaxD-svgMinD}" fill="rgba(39,174,96,0.15)" stroke="#27ae60" stroke-width="${vH*0.005}" />`;
+            } else {
+                visHTML += `<polygon points="${pX},${vH} ${pX - svgW/2},0 ${pX + svgW/2},0" fill="rgba(41,128,185,0.15)" stroke="#2980b9" stroke-width="${vH*0.005}" />`;
+            }
+            visHTML += `</svg>`;
+            document.getElementById('projector-visual').innerHTML = visHTML;
+        } else {
+            document.getElementById('projector-visual').innerHTML = `<div style="padding:30px; color:#999;">Enter valid dimensions</div>`;
+        }
+    }
+
+    // ==========================================
+    // RIGGING BUILDER LOGIC
+    // ==========================================
+    let rigItems = [];
+    const fixturePalette = ['#2980b9', '#27ae60', '#8e44ad', '#d35400', '#16a085', '#c0392b', '#f39c12', '#2c3e50'];
+
+    function getFixtureColor(name) {
+        let idx = rigItems.findIndex(i => i.name === name);
+        return fixturePalette[idx >= 0 ? idx % fixturePalette.length : 0];
+    }
+
+    function updateRiggingInfra() {
+        const type = document.getElementById('rigStructure').value;
+        const label = document.getElementById('rigLimitLabel');
+        const limitInput = document.getElementById('rigLimit');
+        
+        if(type === 'track') {
+            label.innerText = 'SWL Limit (kg/m)';
+            limitInput.value = 150;
+            document.getElementById('barSetupGroup').style.display = 'flex';
+        } else {
+            label.innerText = 'SWL Limit (kg/point)';
+            limitInput.value = 250;
+            document.getElementById('barSetupGroup').style.display = 'none';
+        }
+        renderRigTable();
+    }
+
+    function addRigItem(name, weight) {
+        let existing = rigItems.find(i => i.name === name);
+        if(existing) { existing.qty++; } 
+        else { rigItems.push({name, weight, qty: 1}); }
+        renderRigTable();
+    }
+
+    function addCustomRigItem() {
+        const nameInput = document.getElementById('customRigName');
+        const weightInput = document.getElementById('customRigWeight');
+        const name = nameInput.value.trim();
+        const weight = parseFloat(weightInput.value);
+        if (name && weight > 0) {
+            addRigItem(name, weight);
+            nameInput.value = '';
+            weightInput.value = '';
+        }
+    }
+
+    function clearRigItems() {
+        rigItems = [];
+        renderRigTable();
+    }
+
+    function updateRigQty(name, delta) {
+        let existing = rigItems.find(i => i.name === name);
+        if(existing) {
+            existing.qty += delta;
+            if(existing.qty <= 0) rigItems = rigItems.filter(i => i.name !== name);
+        }
+        renderRigTable();
+    }
+
+    function renderRigTable() {
+        let tbody = document.getElementById('rigTableBody');
+        tbody.innerHTML = '';
+        
+        const structType = document.getElementById('rigStructure').value;
+        const limit = parseFloat(document.getElementById('rigLimit').value) || 0;
+        const multiplier = parseInt(document.getElementById('rigMultiplier').value) || 1;
+        const barTypeWeight = parseFloat(document.getElementById('rigBarType').value) || 0;
+        const barLength = parseFloat(document.getElementById('rigBarLength').value) || 0;
+        
+        document.getElementById('visLabel').innerText = multiplier > 1 ? `Auto-Generated Rigging Layout (Showing 1 of ${multiplier} Runs)` : `Auto-Generated Rigging Layout`;
+
+        let barTotalWeight = 0;
+        let barName = "";
+        
+        if (structType === 'track') {
+            barTotalWeight = barTypeWeight * barLength;
+            barName = barTypeWeight === 4.4 ? `Scaffold Tube (${barLength}m)` : `F22 Truss (${barLength}m)`;
+        }
+
+        let fixturesWeight = 0;
+        
+        if (rigItems.length === 0 && structType === 'point') {
+            tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; padding:15px; color:#999;">Tap fixtures to add to point.</td></tr>`;
+        } else {
+            if (structType === 'track') {
+                tbody.innerHTML += `
+                    <tr style="border-bottom:2px solid #ddd; background:#fdfdfd;">
+                        <td style="padding:6px; font-weight:bold; color:#2980b9;">${barName}<div style="font-size:0.7rem; color:#7f8c8d; font-weight:normal;">Infrastructure Base</div></td>
+                        <td style="padding:6px; text-align:center; color:#2980b9;">1</td>
+                        <td style="padding:6px; text-align:center; font-weight:bold; color:#27ae60;">${1 * multiplier}</td>
+                        <td style="padding:6px; text-align:right; font-weight:bold; color:#2980b9;">${barTotalWeight.toFixed(1)} kg</td>
+                    </tr>
+                `;
+            }
+
+            rigItems.forEach(item => {
+                let rowTotalPerRun = item.qty * item.weight;
+                let grandQty = item.qty * multiplier;
+                fixturesWeight += rowTotalPerRun;
+                let dotColor = getFixtureColor(item.name);
+                
+                tbody.innerHTML += `
+                    <tr style="border-bottom:1px solid #eee;">
+                        <td style="padding:6px; font-weight:bold; color:#333;">
+                            <span style="display:inline-block; width:8px; height:8px; border-radius:2px; background:${dotColor}; margin-right:4px;"></span>${item.name}
+                            <div style="font-size:0.7rem; color:#7f8c8d; font-weight:normal;">${item.weight.toFixed(1)} kg each</div>
+                        </td>
+                        <td style="padding:6px; text-align:center;">
+                            <button type="button" onclick="updateRigQty('${item.name}', -1)" style="border:none; background:#eee; cursor:pointer; padding:2px 8px; border-radius:3px;">-</button>
+                            <span style="display:inline-block; width:20px;">${item.qty}</span>
+                            <button type="button" onclick="updateRigQty('${item.name}', 1)" style="border:none; background:#eee; cursor:pointer; padding:2px 8px; border-radius:3px;">+</button>
+                        </td>
+                        <td style="padding:6px; text-align:center; font-weight:bold; color:#27ae60;">${grandQty}</td>
+                        <td style="padding:6px; text-align:right; font-weight:bold;">${rowTotalPerRun.toFixed(1)} kg</td>
+                    </tr>
+                `;
+            });
+        }
+        
+        let perRunWeight = barTotalWeight + fixturesWeight;
+        document.getElementById('rigPerRunWeight').innerText = perRunWeight.toFixed(1) + ' kg';
+        
+        let percent = 0;
+        let readoutTxt = "";
+        let recommendationBox = document.getElementById('rigRecommendation');
+
+        if (structType === 'track') {
+            let loadPerMeter = perRunWeight / barLength;
+            percent = (loadPerMeter / limit) * 100;
+            readoutTxt = `Load Density: ${loadPerMeter.toFixed(1)} kg/m | Limit: ${limit} kg/m`;
+            
+            let minClampsForWeight = Math.ceil(perRunWeight / 100);
+            let minClampsForSag = Math.ceil(barLength / 1.5); 
+            let recommendedClamps = Math.max(2, minClampsForWeight, minClampsForSag);
+            
+            recommendationBox.style.display = 'block';
+            recommendationBox.innerHTML = `Recommended Suspension: Use <span style="color:#2980b9; font-size:1.1rem;">${recommendedClamps} Track Clamps</span> per track.`;
+        } else {
+            percent = (perRunWeight / limit) * 100;
+            readoutTxt = `Total Load: ${perRunWeight.toFixed(1)} kg | Point Limit: ${limit} kg`;
+            recommendationBox.style.display = 'none';
+        }
+
+        document.getElementById('rigLimitReadout').innerText = readoutTxt;
+        
+        let bar = document.getElementById('rigProgressBar');
+        let statusDiv = document.getElementById('safe-status');
+        let weightSpan = document.getElementById('rigPerRunWeight');
+        
+        if(percent > 100) {
+            bar.style.width = '100%'; bar.style.backgroundColor = '#e74c3c'; weightSpan.style.color = '#e74c3c';
+            statusDiv.innerHTML = `<span style="color: #e74c3c;">❌ OVERLOAD - Exceeds SWL Limit!</span>`;
+        } else if(percent > 85) {
+            bar.style.width = percent + '%'; bar.style.backgroundColor = '#f39c12'; weightSpan.style.color = '#f39c12';
+            statusDiv.innerHTML = `<span style="color: #f39c12;">⚠️ WARNING - Approaching Capacity</span>`;
+        } else {
+            bar.style.width = percent + '%'; bar.style.backgroundColor = '#27ae60'; weightSpan.style.color = '#333';
+            statusDiv.innerHTML = `<span style="color: #27ae60;">✅ SAFE - Within SWL Limits</span>`;
+        }
+
+        // Auto-Generate Visualizer & Symbol Key
+        let hangingItems = [];
+        let keyPillsHTML = '';
+        rigItems.forEach(item => {
+            if (!item.name.includes('Allowance')) {
+                let c = getFixtureColor(item.name);
+                for(let i=0; i<item.qty; i++) hangingItems.push({...item, color: c});
+                keyPillsHTML += `<div class="symbol-pill"><span class="symbol-dot" style="background:${c};"></span>${item.name} (${item.qty * multiplier})</div>`;
+            }
+        });
+
+        document.getElementById('rigging-symbol-key').innerHTML = keyPillsHTML ? `<div class="symbol-key-container">${keyPillsHTML}</div>` : '';
+
+        if (hangingItems.length === 0 && structType === 'point') {
+            document.getElementById('rigging-visual').innerHTML = `<span style="color:#999; font-size:0.8rem;">Tap items to build point load</span>`;
+        } else if (structType === 'track' && hangingItems.length === 0) {
+            document.getElementById('rigging-visual').innerHTML = `<svg viewBox="0 0 800 180" style="width:100%; max-height:150px;"><rect x="50" y="20" width="700" height="15" fill="#bdc3c7" rx="4"/><text x="400" y="80" fill="#999" text-anchor="middle">Empty Bar (${barLength}m)</text></svg>`;
+        } else {
+            let visW = 800;
+            let visH = 180;
+            let visHTML = `<svg viewBox="0 0 ${visW} ${visH}" style="width:100%; height:100%; max-height:150px; overflow:visible;">`;
+            
+            if (structType === 'track') {
+                visHTML += `<rect x="50" y="20" width="${visW - 100}" height="15" fill="#bdc3c7" rx="4"/>`;
+                
+                let recommendedClamps = Math.max(2, Math.ceil(perRunWeight / 100), Math.ceil(barLength / 1.5));
+                let clampSpacing = (visW - 100) / (recommendedClamps - 1);
+                for(let i=0; i<recommendedClamps; i++) {
+                    let cx = 50 + (clampSpacing * i);
+                    visHTML += `<polygon points="${cx},20 ${cx-8},0 ${cx+8},0" fill="#e74c3c" />`;
+                }
+
+                if (hangingItems.length > 0) {
+                    let spacing = (visW - 100) / (hangingItems.length + 1);
+                    hangingItems.forEach((item, idx) => {
+                        let x = 50 + (spacing * (idx + 1));
+                        let boxSize = Math.max(25, Math.min(55, item.weight * 2.2));
+                        visHTML += `<line x1="${x}" y1="35" x2="${x}" y2="60" stroke="#34495e" stroke-width="2" />`;
+                        visHTML += `<rect x="${x - boxSize/2}" y="60" width="${boxSize}" height="${boxSize}" fill="${item.color}" rx="4"/>`;
+                        visHTML += `<text x="${x}" y="${60 + boxSize + 15}" font-size="12" fill="#555" font-weight="bold" text-anchor="middle">${item.weight}kg</text>`;
+                    });
+                }
+            } else {
+                visHTML += `<circle cx="400" cy="20" r="10" fill="#e74c3c" />`;
+                visHTML += `<line x1="400" y1="30" x2="400" y2="80" stroke="#34495e" stroke-width="3" />`;
+                let clusterW = Math.max(60, hangingItems.length * 40);
+                visHTML += `<rect x="${400 - clusterW/2}" y="80" width="${clusterW}" height="40" fill="#2c3e50" rx="4"/>`;
+                visHTML += `<text x="400" y="140" font-size="16" fill="#333" font-weight="bold" text-anchor="middle">${hangingItems.length} Fixtures Clustered</text>`;
+            }
+            visHTML += `</svg>`;
+            document.getElementById('rigging-visual').innerHTML = visHTML;
+        }
+    }
+
+    function openRiggingReport() {
+        let proj = document.getElementById('rigProject').value || 'N/A';
+        let loc = document.getElementById('rigLocation').value || 'N/A';
+        let dt = document.getElementById('rigDate').value || new Date().toLocaleDateString('en-GB');
+        let auth = document.getElementById('rigAuthor').value || 'Cameron Wilson';
+        
+        const structType = document.getElementById('rigStructure').value;
+        const limit = parseFloat(document.getElementById('rigLimit').value) || 0;
+        const multiplier = parseInt(document.getElementById('rigMultiplier').value) || 1;
+        const barTypeWeight = parseFloat(document.getElementById('rigBarType').value) || 0;
+        const barLength = parseFloat(document.getElementById('rigBarLength').value) || 0;
+        
+        let barTotalWeight = structType === 'track' ? (barTypeWeight * barLength) : 0;
+        let barName = barTypeWeight === 4.4 ? `Scaffold Tube (${barLength}m, 48mm OD)` : `Global F22 Ladder Truss (${barLength}m)`;
+        
+        let fixturesWeight = rigItems.reduce((sum, item) => sum + (item.qty * item.weight), 0);
+        let perRunWeight = barTotalWeight + fixturesWeight;
+        let grandTotalSystemWeight = perRunWeight * multiplier;
+        
+        let isSafe = true;
+        let limitText = "";
+        let recText = "";
+
+        if (structType === 'track') {
+            let loadPerMeter = perRunWeight / barLength;
+            if (loadPerMeter > limit) isSafe = false;
+            limitText = `Load Density: ${loadPerMeter.toFixed(1)} kg/m (SWL Limit: ${limit} kg/m)`;
+            let rec = Math.max(2, Math.ceil(perRunWeight / 100), Math.ceil(barLength / 1.5));
+            recText = `Recommended Suspension: <b>${rec} Track Clamps</b> spaced evenly per track.`;
+        } else {
+            if (perRunWeight > limit) isSafe = false;
+            limitText = `Point Limit Check: ${limit} kg`;
+        }
+
+        let color = isSafe ? '#27ae60' : '#e74c3c';
+        let statusBadge = isSafe ? 'SAFE - WITHIN SWL' : 'OVERLOAD WARNING';
+        
+        let tableHtml = `
+            <table>
+                <thead>
+                    <tr>
+                        <th>Component</th>
+                        <th style="text-align:center;">Qty (Per Run)</th>
+                        <th style="text-align:center;">Total Qty (${multiplier}x)</th>
+                        <th style="text-align:center;">Unit Weight</th>
+                        <th style="text-align:right;">Total Weight (Per Run)</th>
+                    </tr>
+                </thead>
+                <tbody>
+        `;
+        
+        if (structType === 'track') {
+            tableHtml += `
+                <tr style="background-color: #f9f9f9;">
+                    <td><b>${barName}</b></td>
+                    <td style="text-align:center;">1</td>
+                    <td style="text-align:center; font-weight:bold;">${1 * multiplier}</td>
+                    <td style="text-align:center;">${barTotalWeight.toFixed(1)} kg</td>
+                    <td style="text-align:right; font-weight:bold;">${barTotalWeight.toFixed(1)} kg</td>
+                </tr>
+            `;
+        }
+
+        rigItems.forEach(item => {
+            let c = getFixtureColor(item.name);
+            tableHtml += `
+                <tr>
+                    <td><span style="display:inline-block; width:10px; height:10px; border-radius:2px; background:${c}; margin-right:6px;"></span>${item.name}</td>
+                    <td style="text-align:center;">${item.qty}</td>
+                    <td style="text-align:center; font-weight:bold;">${item.qty * multiplier}</td>
+                    <td style="text-align:center;">${item.weight.toFixed(1)} kg</td>
+                    <td style="text-align:right; font-weight:bold;">${(item.qty * item.weight).toFixed(1)} kg</td>
+                </tr>
+            `;
+        });
+        tableHtml += `</tbody></table>`;
+
+        let visualClone = document.getElementById('rigging-visual').innerHTML;
+        let symbolKeyClone = document.getElementById('rigging-symbol-key').innerHTML;
+        
+        let reportHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:flex-end; border-bottom:3px solid #009FE3; padding-bottom:15px; margin-bottom:20px;">
+                <div>
+                    <h1 style="margin:0; font-size:24px; color:#2c3e50;">Rigging Load & Safety Report</h1>
+                    <p style="margin:5px 0 0 0; color:#7f8c8d; font-size:14px;">${limitText} — <strong style="color:${color};">${statusBadge}</strong></p>
+                    <p style="margin:4px 0 0 0; color:#2980b9; font-size:14px;">${recText}</p>
+                </div>
+                <div style="text-align:right;">
+                    <div style="font-family:'Century Gothic',sans-serif; font-size:32px; font-weight:300; line-height:0.8; color:#000;">vision<span style="font-weight:400; color:#009FE3;">events</span></div>
+                    <div style="font-size:8px; font-weight:bold; letter-spacing:4px; text-transform:uppercase; color:#000; margin-top:4px;">Glasgow</div>
+                </div>
+            </div>
+            
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px; background:#f9f9f9; padding:15px; border-radius:8px; margin-bottom:20px; font-size:14px; border:1px solid #eee;">
+                <div><strong>Project:</strong> ${proj}</div>
+                <div><strong>Location:</strong> ${loc}</div>
+                <div><strong>Date:</strong> ${dt}</div>
+                <div><strong>Author / LD:</strong> ${auth}</div>
+            </div>
+
+            <div style="background:#f4f7f9; border:1px solid #dce4ec; border-radius:8px; padding:15px; margin-bottom:20px; text-align:center;">
+                <div style="font-size:11px; font-weight:bold; color:#7f8c8d; text-transform:uppercase; margin-bottom:8px;">Rigging Elevation Schematic (1 of ${multiplier} Identical Runs)</div>
+                ${visualClone}
+                ${symbolKeyClone}
+            </div>
+
+            ${tableHtml}
+            
+            <div style="margin-top:25px; display:flex; justify-content:space-between; align-items:center; border-top: 2px solid #ccc; padding-top: 15px;">
+                <div style="font-size:16px; color:#555;">
+                    Load Per Run: <strong style="color:${color}; font-size:18px;">${perRunWeight.toFixed(1)} kg (${(perRunWeight * 2.20462).toFixed(0)} lbs)</strong>
+                </div>
+                <div style="font-size:18px; font-weight:bold; color:#2c3e50;">
+                    Total Combined Rig Weight (${multiplier}x Runs): <span>${grandTotalSystemWeight.toFixed(1)} kg</span>
+                </div>
+            </div>
+        `;
+        
+        document.getElementById('reportContent').innerHTML = reportHTML;
+        document.body.classList.add('report-mode');
+        window.scrollTo(0, 0);
+        setTimeout(() => { window.print(); }, 100);
+    }
+
+    function closeRiggingReport() {
+        document.body.classList.remove('report-mode');
+    }
+
+    // Initialize all calculators
+    calculateAbsen();
+    calculateLiteDeck();
+    calculateProjector();
+    updateRiggingInfra();
+</script>
+
+</body>
+</html>
