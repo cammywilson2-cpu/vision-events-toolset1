@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Clean geometric Vision Events monogram (V in black + E accent bars in #009FE3) -->
+    <!-- Safe zone is centered 66x66 (x: 21..87, y: 21..87) -->
+    <path
+        android:fillColor="#111111"
+        android:pathData="M28,34 L36.5,34 L46.5,63.5 L56.5,34 L65,34 L50.5,74 L42.5,74 Z" />
+    <path
+        android:fillColor="#009FE3"
+        android:pathData="M62,34 L80,34 L80,41 L62,41 Z" />
+    <path
+        android:fillColor="#009FE3"
+        android:pathData="M62,50.5 L77,50.5 L77,57.5 L62,57.5 Z" />
+    <path
+        android:fillColor="#009FE3"
+        android:pathData="M62,67 L80,67 L80,74 L62,74 Z" />
+</vector>
